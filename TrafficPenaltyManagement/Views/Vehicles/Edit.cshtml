@@ -1,0 +1,41 @@
+﻿@model VehicleUpdateDto
+
+@{
+    ViewData["Title"] = "Aracı Düzenle";
+    var vehicleId = (int)ViewBag.VehicleId;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Aracı Düzenle</h1>
+        <p>Cezası bulunan araçlar silinemez; kullanım dışıysa pasife alın.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Edit"
+              asp-route-id="@vehicleId"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <partial name="_Form" model="Model" />
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    Güncelle
+                </button>
+
+                <a class="btn btn-outline-secondary"
+                   asp-action="Index">
+                    Vazgeç
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

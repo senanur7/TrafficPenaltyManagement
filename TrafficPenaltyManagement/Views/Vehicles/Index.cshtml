@@ -1,0 +1,224 @@
+﻿@model VehicleListViewModel
+
+@{
+    ViewData["Title"] = "Araçlar";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Araçlar</h1>
+        <p>
+            Sistemde tanımlı araçları listeleyebilir, filtreleyebilir
+            ve yönetebilirsiniz.
+        </p>
+    </div>
+
+    <a class="btn btn-primary" asp-action="Create">
+        Yeni Araç
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMessage
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @errorMessage
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+    </div>
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-lg-4 col-md-6">
+                <label class="form-label">Ara</label>
+                <input class="form-control"
+                       name="Search"
+                       value="@Model.Filter.Search"
+                       placeholder="Plaka, marka veya model" />
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label">Araç tipi</label>
+                <select class="form-select" name="VehicleType">
+                    <option value="">Tümü</option>
+
+                    @foreach (var option in Model.VehicleTypes)
+                    {
+                        <option value="@option.Value"
+                                selected="@((int?)Model.Filter.VehicleType == option.Value)">
+                            @option.Label
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label">Durum</label>
+                <select class="form-select" name="IsActive">
+                    <option value="">Tümü</option>
+                    <option value="true"
+                            selected="@(Model.Filter.IsActive == true)">
+                        Aktif
+                    </option>
+                    <option value="false"
+                            selected="@(Model.Filter.IsActive == false)">
+                        Pasif
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-lg-2 col-md-6 d-flex gap-2">
+                <button type="submit"
+                        class="btn btn-primary w-100">
+                    Filtrele
+                </button>
+
+                <a class="btn btn-outline-secondary"
+                   asp-action="Index">
+                    Sıfırla
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Plaka</th>
+                    <th>Araç Tipi</th>
+                    <th>Marka / Model</th>
+                    <th>Yıl</th>
+                    <th class="text-center">Ceza</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.Result.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7"
+                            class="text-center text-muted py-4">
+                            Araç bulunamadı.
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var vehicle in Model.Result.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">
+                            @vehicle.PlateNumber
+                        </td>
+
+                        <td>
+                            <span class="badge text-bg-light">
+                                @vehicle.VehicleTypeLabel
+                            </span>
+                        </td>
+
+                        <td>
+                            @vehicle.Brand @vehicle.Model
+                        </td>
+
+                        <td>
+                            @(vehicle.ModelYear?.ToString() ?? "-")
+                        </td>
+
+                        <td class="text-center">
+                            @vehicle.PenaltyCount
+                        </td>
+
+                        <td>
+                            @if (vehicle.IsActive)
+                            {
+                                <span class="badge text-bg-success">
+                                    Aktif
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-secondary">
+                                    Pasif
+                                </span>
+                            }
+                        </td>
+
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary"
+                               asp-action="Edit"
+                               asp-route-id="@vehicle.Id">
+                                Düzenle
+                            </a>
+
+                            <form asp-action="Delete"
+                                  asp-route-id="@vehicle.Id"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('@vehicle.PlateNumber plakalı araç silinsin mi?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+                                    Sil
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Result.TotalCount > 0)
+    {
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <span class="text-muted">
+                Toplam @Model.Result.TotalCount kayıt ·
+                Sayfa @Model.Result.Page /
+                @Math.Max(Model.Result.TotalPages, 1)
+            </span>
+
+            <div class="btn-group btn-group-sm">
+                <a class="btn btn-outline-secondary
+                          @(Model.Result.Page <= 1 ? "disabled" : "")"
+                   asp-action="Index"
+                   asp-route-Search="@Model.Filter.Search"
+                   asp-route-VehicleType="@Model.Filter.VehicleType"
+                   asp-route-IsActive="@Model.Filter.IsActive"
+                   asp-route-Page="@(Model.Result.Page - 1)">
+                    Önceki
+                </a>
+
+                <a class="btn btn-outline-secondary
+                          @(Model.Result.Page >= Model.Result.TotalPages ? "disabled" : "")"
+                   asp-action="Index"
+                   asp-route-Search="@Model.Filter.Search"
+                   asp-route-VehicleType="@Model.Filter.VehicleType"
+                   asp-route-IsActive="@Model.Filter.IsActive"
+                   asp-route-Page="@(Model.Result.Page + 1)">
+                    Sonraki
+                </a>
+            </div>
+        </div>
+    }
+</div>
