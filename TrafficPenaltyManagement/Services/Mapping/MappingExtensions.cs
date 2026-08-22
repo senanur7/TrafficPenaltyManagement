@@ -3,6 +3,7 @@ using TrafficPenaltyManagement.Models.Common;
 using TrafficPenaltyManagement.Models.Entities;
 using TrafficPenaltyManagement.DTOs.Penalties;
 using TrafficPenaltyManagement.Models.Enums;
+using TrafficPenaltyManagement.DTOs.Users;
 
 namespace TrafficPenaltyManagement.Services.Mapping;
 
@@ -104,4 +105,15 @@ public static class MappingExtensions
         PreviousStatusLabel = EnumHelper.GetLabel(history.PreviousStatus),
         NewStatusLabel = EnumHelper.GetLabel(history.NewStatus)
     };
+
+    public static UserDto ToDto(this User user) => new()
+    {
+        Id = user.Id,
+        UserName = user.UserName,
+        FullName = user.FullName,
+        Email = user.Email,
+        Role = (int)user.Role,
+        RoleLabel = EnumHelper.GetLabel(user.Role)
+    };
+
 }

@@ -194,6 +194,56 @@ namespace TrafficPenaltyManagement.Migrations
                         .IsUnique();
 
                     b.ToTable("Users", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "operator@trafik.local",
+                            FullName = "Ahmet Operatör",
+                            IsActive = true,
+                            IsDeleted = false,
+                            PasswordHash = "100000.ERQXGh0gIyYpLC8yNTg7Pg==.UkKZRMLgs2ay5FrjXrywSSzrQKS3n9RdQN+gwE8k3fs=",
+                            Role = 1,
+                            UserName = "operator"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "yonetici@trafik.local",
+                            FullName = "Merve Yönetici",
+                            IsActive = true,
+                            IsDeleted = false,
+                            PasswordHash = "100000.IiUoKy4xNDc6PUBDRklMTw==.JypZgoFwkKDtdQQeQ6g+hKVW4pz8Bvrhft/+PFbwQjU=",
+                            Role = 2,
+                            UserName = "yonetici"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "finans@trafik.local",
+                            FullName = "Kerem Finans",
+                            IsActive = true,
+                            IsDeleted = false,
+                            PasswordHash = "100000.MzY5PD9CRUhLTlFUV1pdYA==.1m1Jh8FHu1p6I3RMdQYUz8Ik7wDVh143+5v4rAmXQik=",
+                            Role = 3,
+                            UserName = "finans"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "admin@trafik.local",
+                            FullName = "Sistem Admin",
+                            IsActive = true,
+                            IsDeleted = false,
+                            PasswordHash = "100000.REdKTVBTVllcX2JlaGtucQ==.Ieih/3kXPZTxAWyeRCI5CQls5A2zj14fieUobliC6qY=",
+                            Role = 4,
+                            UserName = "admin"
+                        });
                 });
 
             modelBuilder.Entity("TrafficPenaltyManagement.Models.Entities.Vehicle", b =>
