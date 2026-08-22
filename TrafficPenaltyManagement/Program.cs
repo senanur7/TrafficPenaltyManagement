@@ -4,6 +4,8 @@ using TrafficPenaltyManagement.Services.Abstract;
 using TrafficPenaltyManagement.Services.Concrete;
 using Microsoft.EntityFrameworkCore;
 using TrafficPenaltyManagement.Data;
+using TrafficPenaltyManagement.BLL.Abstract;
+using TrafficPenaltyManagement.BLL.Concrete;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +27,8 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IVehicleService, VehicleService>();
 builder.Services.AddScoped<ILookupService, LookupService>();
+builder.Services.AddScoped<IPenaltyService, PenaltyService>();
+builder.Services.AddScoped<IPenaltyWorkflow, PenaltyWorkflow>();
 
 var app = builder.Build();
 
