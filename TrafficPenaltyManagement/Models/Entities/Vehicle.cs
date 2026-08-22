@@ -18,4 +18,7 @@ public class Vehicle : BaseEntity
     public int? ModelYear { get; set; }
 
     public bool IsActive { get; set; } = true;
+
+    public ICollection<TrafficPenaltyRecord> Penalties { get; set; }
+    = new List<TrafficPenaltyRecord>();
 }

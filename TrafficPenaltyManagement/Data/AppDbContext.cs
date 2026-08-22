@@ -15,6 +15,14 @@ public class AppDbContext : DbContext
 
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
 
+    public DbSet<User> Users => Set<User>();
+
+    public DbSet<TrafficPenaltyRecord> TrafficPenalties
+        => Set<TrafficPenaltyRecord>();
+
+    public DbSet<PenaltyApprovalHistory> PenaltyApprovalHistories
+        => Set<PenaltyApprovalHistory>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
