@@ -9,6 +9,12 @@ public interface IUnitOfWork
 {
     IVehicleRepository Vehicles { get; }
 
+    IPenaltyRepository Penalties { get; }
+
+    IApprovalHistoryRepository ApprovalHistories { get; }
+
+    IUserRepository Users { get; }
+
     Task<int> SaveChangesAsync(
         CancellationToken cancellationToken = default);
 }

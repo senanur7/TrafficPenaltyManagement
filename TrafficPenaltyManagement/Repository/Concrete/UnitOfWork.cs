@@ -9,13 +9,25 @@ public class UnitOfWork : IUnitOfWork
 
     public UnitOfWork(
         AppDbContext context,
-        IVehicleRepository vehicles)
+        IVehicleRepository vehicles,
+        IPenaltyRepository penalties,
+        IApprovalHistoryRepository approvalHistories,
+        IUserRepository users)
     {
         _context = context;
         Vehicles = vehicles;
+        Penalties = penalties;
+        ApprovalHistories = approvalHistories;
+        Users = users;
     }
 
     public IVehicleRepository Vehicles { get; }
+
+    public IPenaltyRepository Penalties { get; }
+
+    public IApprovalHistoryRepository ApprovalHistories { get; }
+
+    public IUserRepository Users { get; }
 
     public Task<int> SaveChangesAsync(
         CancellationToken cancellationToken = default)
