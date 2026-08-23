@@ -18,17 +18,6 @@
     </a>
 </div>
 
-@if (TempData["SuccessMessage"] is string successMessage)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @successMessage
-        <button type="button"
-                class="btn-close"
-                data-bs-dismiss="alert">
-        </button>
-    </div>
-}
-
 <div class="card mb-3">
     <div class="card-body">
         <form method="get" class="row g-2 align-items-end">
