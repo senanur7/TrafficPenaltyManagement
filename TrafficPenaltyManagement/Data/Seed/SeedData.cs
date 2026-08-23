@@ -7,6 +7,7 @@ namespace TrafficPenaltyManagement.Data;
 /// <summary>
 /// Sistemin çalışabilmesi için gereken başlangıç kullanıcılarını oluşturur.
 /// Parolalar veritabanında PBKDF2 özeti olarak saklanır.
+/// Demo parolaları README dosyasında listelenmiştir.
 /// </summary>
 public static class SeedData
 {
