@@ -1,32 +1,85 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TrafficPenaltyManagement.DTOs.Penalties;
 using TrafficPenaltyManagement.Models;
+using TrafficPenaltyManagement.Models.ViewModels;
+using TrafficPenaltyManagement.Services.Abstract;
 
-namespace TrafficPenaltyManagement.Controllers
+namespace TrafficPenaltyManagement.Controllers;
+
+[Authorize]
+public class HomeController : Controller
 {
-    public class HomeController : Controller
+    private readonly IPenaltyService _penaltyService;
+
+    private readonly ICurrentUserService _currentUserService;
+
+    public HomeController(
+        IPenaltyService penaltyService,
+        ICurrentUserService currentUserService)
     {
-        private readonly ILogger<HomeController> _logger;
+        _penaltyService = penaltyService;
+        _currentUserService = currentUserService;
+    }
 
-        public HomeController(ILogger<HomeController> logger)
-        {
-            _logger = logger;
-        }
+    public async Task<IActionResult> Index(
+        CancellationToken cancellationToken)
+    {
+        var recentPenalties =
+            await _penaltyService.GetPagedAsync(
+                new PenaltyFilterDto
+                {
+                    Page = 1,
+                    PageSize = 5
+                },
+                cancellationToken);
 
-        public IActionResult Index()
-        {
-            return View();
-        }
+        var pendingPenalties =
+            await _penaltyService.GetPagedAsync(
+                new PenaltyFilterDto
+                {
+                    Page = 1,
+                    PageSize = 1,
+                    PendingForUserId =
+                        _currentUserService.UserId
+                },
+                cancellationToken);
 
-        public IActionResult Privacy()
+        var model = new DashboardViewModel
         {
-            return View();
-        }
+            Stats =
+                await _penaltyService.GetStatsAsync(
+                    cancellationToken),
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
+            RecentPenalties =
+                recentPenalties.Items.ToList(),
+
+            PendingForCurrentUser =
+                pendingPenalties.TotalCount
+        };
+
+        return View(model);
+    }
+
+    public IActionResult Privacy()
+    {
+        return View();
+    }
+
+    [AllowAnonymous]
+    [ResponseCache(
+        Duration = 0,
+        Location = ResponseCacheLocation.None,
+        NoStore = true)]
+    public IActionResult Error()
+    {
+        return View(
+            new ErrorViewModel
+            {
+                RequestId =
+                    Activity.Current?.Id
+                    ?? HttpContext.TraceIdentifier
+            });
     }
 }

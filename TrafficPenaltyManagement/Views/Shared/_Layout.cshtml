@@ -1,131 +1,276 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@inject ICurrentUserService CurrentUser
+
+@{
+    var controller =
+        ViewContext.RouteData.Values["controller"]?.ToString();
+
+    var action =
+        ViewContext.RouteData.Values["action"]?.ToString();
+
+    string NavClass(
+        string targetController,
+        string? targetAction = null)
+    {
+        var isActive =
+            string.Equals(
+                controller,
+                targetController,
+                StringComparison.OrdinalIgnoreCase)
+            &&
+            (targetAction is null ||
+             string.Equals(
+                 action,
+                 targetAction,
+                 StringComparison.OrdinalIgnoreCase));
+
+        return isActive
+            ? "app-nav-link active"
+            : "app-nav-link";
+    }
+
+    var initials = string.Join(
+        string.Empty,
+        (CurrentUser.IsAuthenticated
+            ? CurrentUser.FullName
+            : string.Empty)
+        .Split(
+            ' ',
+            StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(part =>
+            char.ToUpperInvariant(part[0])));
+}
+
+<!DOCTYPE html>
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - TrafficPenaltyManagement</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/TrafficPenaltyManagement.styles.css" asp-append-version="true" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>
+        @ViewData["Title"] - Trafik Cezası Yönetimi
+    </title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
 </head>
+
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TrafficPenaltyManagement</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Home"
-                               asp-action="Index">
-                                Home
-                            </a>
-                        </li>
+    <div class="app-shell">
+        <aside class="app-sidebar">
+            <a class="app-brand"
+               asp-controller="Home"
+               asp-action="Index">
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Vehicles"
-                               asp-action="Index">
-                                Araçlar
-                            </a>
-                        </li>
+                <span class="app-brand-mark">
+                    TC
+                </span>
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Penalties"
-                               asp-action="Index">
-                                Trafik Cezaları
-                            </a>
-                        </li>
+                <span class="app-brand-text">
+                    <strong>Trafik Cezası</strong>
+                    <span>Yönetim Modülü</span>
+                </span>
+            </a>
 
-                        @if (User.IsInRole("Yonetici") ||
-                        User.IsInRole("Finans") ||
-                        User.IsInRole("Admin"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-area=""
-                                   asp-controller="Penalties"
-                                   asp-action="Inbox">
-                                    Onayımdakiler
-                                </a>
-                            </li>
-                        }
+            <nav class="app-nav">
+                <a class="@NavClass("Home")"
+                   asp-controller="Home"
+                   asp-action="Index">
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Home"
-                               asp-action="Privacy">
-                                Privacy
-                            </a>
-                        </li>
-                    </ul>
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
 
-                    <ul class="navbar-nav align-items-center">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item me-3">
-                                <span class="navbar-text">
-                                    <strong>@User.Identity.Name</strong>
-                                    <span class="text-muted">
-                                        (@User.FindFirst(
-                                                System.Security.Claims.ClaimTypes.Role)?.Value)
-                                    </span>
-                                </span>
-                            </li>
+                        <rect x="3"
+                              y="3"
+                              width="7"
+                              height="9" />
 
-                            <li class="nav-item">
-                                <form asp-controller="Account"
-                                      asp-action="Logout"
-                                      method="post">
-                                    @Html.AntiForgeryToken()
+                        <rect x="14"
+                              y="3"
+                              width="7"
+                              height="5" />
 
-                                    <button type="submit"
-                                            class="btn btn-outline-secondary btn-sm">
-                                        Çıkış
-                                    </button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Account"
-                                   asp-action="Login">
-                                    Giriş
-                                </a>
-                            </li>
-                        }
-                    </ul>
+                        <rect x="14"
+                              y="12"
+                              width="7"
+                              height="9" />
+
+                        <rect x="3"
+                              y="16"
+                              width="7"
+                              height="5" />
+                    </svg>
+
+                    Genel Bakış
+                </a>
+
+                <div class="app-nav-heading">
+                    Cezalar
                 </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+
+                <a class="@NavClass("Penalties", "Index")"
+                   asp-controller="Penalties"
+                   asp-action="Index">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <path d="M14 2v6h6" />
+                        <path d="M8 13h8M8 17h5" />
+                    </svg>
+
+                    Trafik Cezaları
+                </a>
+
+                @if (User.IsInRole("Yonetici") ||
+                User.IsInRole("Finans") ||
+                User.IsInRole("Admin"))
+                {
+                    <a class="@NavClass("Penalties", "Inbox")"
+                       asp-controller="Penalties"
+                       asp-action="Inbox">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <path d="m9 12 2 2 4-4" />
+                        </svg>
+
+                        Onayımdakiler
+                    </a>
+                }
+
+                <div class="app-nav-heading">
+                    Tanımlar
+                </div>
+
+                <a class="@NavClass("Vehicles")"
+                   asp-controller="Vehicles"
+                   asp-action="Index">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <path d="M5 17h14" />
+
+                        <path d="M5 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0z" />
+
+                        <path d="M19 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0z" />
+
+                        <path d="M3 17V9l2-4h11l3 4h2v8" />
+                    </svg>
+
+                    Araçlar
+                </a>
+            </nav>
+        </aside>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <span class="muted-sm">
+                    @ViewData["Title"]
+                </span>
+
+                @if (CurrentUser.IsAuthenticated)
+                {
+                    <div class="app-user">
+                        <span class="app-avatar">
+                            @initials
+                        </span>
+
+                        <span class="app-user-meta">
+                            <strong>
+                                @CurrentUser.FullName
+                            </strong>
+
+                            <span>
+                                @EnumHelper.GetLabel(CurrentUser.Role)
+                            </span>
+                        </span>
+
+                        <form asp-controller="Account"
+                              asp-action="Logout"
+                              method="post"
+                              class="m-0 ms-2">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-secondary">
+                                Çıkış
+                            </button>
+                        </form>
+                    </div>
+                }
+            </header>
+
+            <main class="app-content">
+                @if (TempData["SuccessMessage"] is string successMessage)
+                {
+                    <div class="alert alert-success alert-dismissible fade show">
+                        @successMessage
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert">
+                        </button>
+                    </div>
+                }
+
+                @if (TempData["ErrorMessage"] is string errorMessage)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        @errorMessage
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert">
+                        </button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                &copy; 2026 -
+                Trafik Cezası Yönetim ve Onay Modülü
+            </footer>
+        </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - TrafficPenaltyManagement - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>

@@ -163,6 +163,62 @@ public class PenaltyService : IPenaltyService
             .ToList();
     }
 
+    public async Task<PenaltyStatsDto> GetStatsAsync(
+    CancellationToken cancellationToken = default)
+    {
+        var grouped = await _unitOfWork.Penalties
+            .Query()
+            .AsNoTracking()
+            .GroupBy(penalty => penalty.Status)
+            .Select(group => new
+            {
+                Status = group.Key,
+                Count = group.Count(),
+                Amount = group.Sum(penalty => penalty.Amount)
+            })
+            .ToListAsync(cancellationToken);
+
+        int CountOf(PenaltyStatus status)
+        {
+            return grouped
+                .FirstOrDefault(item => item.Status == status)
+                ?.Count ?? 0;
+        }
+
+        return new PenaltyStatsDto
+        {
+            Total = grouped.Sum(item => item.Count),
+
+            Yeni =
+                CountOf(PenaltyStatus.Yeni),
+
+            YoneticiOnayiBekliyor =
+                CountOf(PenaltyStatus.YoneticiOnayiBekliyor),
+
+            FinansOnayiBekliyor =
+                CountOf(PenaltyStatus.FinansOnayiBekliyor),
+
+            Tamamlandi =
+                CountOf(PenaltyStatus.Tamamlandi),
+
+            Reddedildi =
+                CountOf(PenaltyStatus.Reddedildi),
+
+            TotalAmount =
+                grouped.Sum(item => item.Amount),
+
+            CompletedAmount =
+                grouped
+                    .FirstOrDefault(item =>
+                        item.Status == PenaltyStatus.Tamamlandi)
+                    ?.Amount ?? 0m,
+
+            VehicleCount =
+                await _unitOfWork.Vehicles
+                    .Query()
+                    .CountAsync(cancellationToken)
+        };
+    }
     public async Task<PenaltyDetailDto> CreateAsync(
         PenaltyCreateDto dto,
         int currentUserId,

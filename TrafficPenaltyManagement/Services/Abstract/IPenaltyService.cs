@@ -12,6 +12,8 @@ public interface IPenaltyService
     Task<PenaltyDetailDto> GetDetailAsync(
         int id,
         CancellationToken cancellationToken = default);
+    Task<PenaltyStatsDto> GetStatsAsync(
+    CancellationToken cancellationToken = default);
 
     Task<List<ApprovalHistoryDto>> GetHistoryAsync(
         int id,

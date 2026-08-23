@@ -1,8 +1,273 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model DashboardViewModel
+
+@{
+    ViewData["Title"] = "Genel Bakış";
+
+    var pendingCount =
+        Model.Stats.YoneticiOnayiBekliyor +
+        Model.Stats.FinansOnayiBekliyor;
+
+    var canCreate =
+        User.IsInRole("Operator") ||
+        User.IsInRole("Admin");
+
+    var tiles = new[]
+    {
+        new
+        {
+            Label = "Toplam Ceza",
+            Value = Model.Stats.Total,
+            Accent = "is-brand"
+        },
+        new
+        {
+            Label = "Onaya Gönderilmemiş",
+            Value = Model.Stats.Yeni,
+            Accent = "is-new"
+        },
+        new
+        {
+            Label = "Onay Bekleyen",
+            Value = pendingCount,
+            Accent = "is-pending"
+        },
+        new
+        {
+            Label = "Tamamlanan",
+            Value = Model.Stats.Tamamlandi,
+            Accent = "is-done"
+        },
+        new
+        {
+            Label = "Reddedilen",
+            Value = Model.Stats.Reddedildi,
+            Accent = "is-rejected"
+        },
+        new
+        {
+            Label = "Kayıtlı Araç",
+            Value = Model.Stats.VehicleCount,
+            Accent = "is-brand"
+        }
+    };
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="page-header">
+    <div>
+        <h1>Genel Bakış</h1>
+
+        <p>
+            Trafik cezalarının durum özeti,
+            onay süreci ve son hareketler.
+        </p>
+    </div>
+
+    @if (canCreate)
+    {
+        <a class="btn btn-primary"
+           asp-controller="Penalties"
+           asp-action="Create">
+            Yeni Ceza
+        </a>
+    }
+</div>
+
+<div class="row g-3 mb-3">
+    @foreach (var tile in tiles)
+    {
+        <div class="col-6 col-lg-2">
+            <div class="stat-tile">
+                <span class="stat-tile-accent @tile.Accent">
+                </span>
+
+                <span class="stat-tile-label">
+                    @tile.Label
+                </span>
+
+                <span class="stat-tile-value">
+                    @tile.Value
+                </span>
+            </div>
+        </div>
+    }
+</div>
+
+@if (Model.PendingForCurrentUser > 0)
+{
+    <div class="alert alert-warning d-flex flex-wrap
+                justify-content-between align-items-center gap-2">
+
+        <span>
+            Onayınızı bekleyen
+            <strong>@Model.PendingForCurrentUser</strong>
+            kayıt var.
+        </span>
+
+        <a class="btn btn-sm btn-primary"
+           asp-controller="Penalties"
+           asp-action="Inbox">
+            Onayımdakiler
+        </a>
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-xl-5">
+        <div class="card h-100">
+            <div class="card-header">
+                Onay Süreci
+            </div>
+
+            <div class="card-body">
+                <div class="flow mb-3">
+                    <span class="status-pill status-new">
+                        Yeni
+                    </span>
+
+                    <span class="flow-arrow">
+                        &rarr;
+                    </span>
+
+                    <span class="status-pill status-manager">
+                        Yönetici Onayı Bekliyor
+                    </span>
+
+                    <span class="flow-arrow">
+                        &rarr;
+                    </span>
+
+                    <span class="status-pill status-finance">
+                        Finans Onayı Bekliyor
+                    </span>
+
+                    <span class="flow-arrow">
+                        &rarr;
+                    </span>
+
+                    <span class="status-pill status-done">
+                        Tamamlandı
+                    </span>
+                </div>
+
+                <ul class="muted-sm mb-0 ps-3">
+                    <li class="mb-1">
+                        <strong>Yönetici Onayı Bekliyor</strong>
+                        aşamasında yönetici onay verir ve kayıt
+                        <strong>Finans Onayı Bekliyor</strong>
+                        durumuna geçer.
+                    </li>
+
+                    <li class="mb-1">
+                        <strong>Finans Onayı Bekliyor</strong>
+                        aşamasında finans kullanıcısı onay verir ve
+                        kayıt <strong>Tamamlandı</strong> durumuna geçer.
+                    </li>
+
+                    <li class="mb-1">
+                        Ret için gerekçe zorunludur. Reddedilen kayıt
+                        düzeltilerek tekrar gönderilebilir.
+                    </li>
+
+                    <li>
+                        Tamamlanan kayıt değiştirilemez ve silinemez.
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card-footer">
+                <div class="d-flex justify-content-between muted-sm">
+                    <span>Toplam tutar</span>
+
+                    <strong class="cell-mono">
+                        @Model.Stats.TotalAmount.ToString("N2") ₺
+                    </strong>
+                </div>
+
+                <div class="d-flex justify-content-between
+                            muted-sm mt-1">
+
+                    <span>Tamamlanan tutar</span>
+
+                    <strong class="cell-mono"
+                            style="color: var(--app-success);">
+                        @Model.Stats.CompletedAmount.ToString("N2") ₺
+                    </strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-7">
+        <div class="card h-100">
+            <div class="card-header d-flex
+                        justify-content-between align-items-center">
+
+                <span>Son Cezalar</span>
+
+                <a class="muted-sm"
+                   asp-controller="Penalties"
+                   asp-action="Index">
+                    Tümünü gör
+                </a>
+            </div>
+
+            @if (Model.RecentPenalties.Count == 0)
+            {
+                <div class="table-empty">
+                    Henüz ceza kaydı yok.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Ceza No</th>
+                                <th>Plaka</th>
+                                <th>Tarih</th>
+                                <th class="text-end">Tutar</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var penalty
+                           in Model.RecentPenalties)
+                            {
+                                <tr>
+                                    <td class="cell-strong">
+                                        <a asp-controller="Penalties"
+                                           asp-action="Details"
+                                           asp-route-id="@penalty.Id">
+
+                                            @penalty.PenaltyNumber
+                                        </a>
+                                    </td>
+
+                                    <td>
+                                        @penalty.PlateNumber
+                                    </td>
+
+                                    <td class="cell-mono">
+                                        @penalty.PenaltyDate.ToString(
+                                                 "dd.MM.yyyy")
+                                    </td>
+
+                                    <td class="text-end cell-mono">
+                                        @penalty.Amount.ToString("N2") ₺
+                                    </td>
+
+                                    <td>
+                                        <partial name="_StatusBadge"
+                                                 model="@((PenaltyStatus)penalty.Status)" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
 </div>

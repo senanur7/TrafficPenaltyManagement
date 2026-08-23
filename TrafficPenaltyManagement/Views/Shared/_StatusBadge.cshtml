@@ -1,0 +1,33 @@
+﻿@model PenaltyStatus
+
+@*
+    Durum rozetini enum değerine göre oluşturur.
+    Böylece bütün ekranlarda aynı renk ve etiket kullanılır.
+*@
+
+@{
+    var cssClass = Model switch
+    {
+        PenaltyStatus.Yeni =>
+            "status-new",
+
+        PenaltyStatus.YoneticiOnayiBekliyor =>
+            "status-manager",
+
+        PenaltyStatus.FinansOnayiBekliyor =>
+            "status-finance",
+
+        PenaltyStatus.Tamamlandi =>
+            "status-done",
+
+        PenaltyStatus.Reddedildi =>
+            "status-rejected",
+
+        _ =>
+            "status-new"
+    };
+}
+
+<span class="status-pill @cssClass">
+    @EnumHelper.GetLabel(Model)
+</span>

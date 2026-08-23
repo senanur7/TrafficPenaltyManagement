@@ -1,31 +1,1140 @@
+﻿/* =========================================================
+   Trafik Cezasi Yonetim Modulu - tasarim sistemi
+   Bootstrap uzerine ince bir katman: renkler, tipografi,
+   kart/tablo/rozet gorunumleri ve yan menulu yerlesim.
+   ========================================================= */
+
+:root {
+    /* Zemin ve yuzeyler */
+    --app-canvas: #f5f6fa;
+    --app-surface: #ffffff;
+    --app-line: #e6e9f2;
+    --app-line-soft: #eef1f7;
+    /* Metin */
+    --app-text: #1b2333;
+    --app-text-muted: #6b7488;
+    --app-text-faint: #9aa2b4;
+    /* Marka */
+    --app-brand: #3b5bdb;
+    --app-brand-dark: #2f49b0;
+    --app-brand-soft: #eef2ff;
+    /* Durum renkleri */
+    --app-success: #0f9d63;
+    --app-success-soft: #e7f6ef;
+    --app-warning: #b8760b;
+    --app-warning-soft: #fdf3e3;
+    --app-info: #0d7fa6;
+    --app-info-soft: #e6f5fb;
+    --app-danger: #cf3d4e;
+    --app-danger-soft: #fdeef0;
+    --app-neutral: #64708a;
+    --app-neutral-soft: #eef0f5;
+    --app-radius: 12px;
+    --app-radius-sm: 8px;
+    --app-shadow: 0 1px 2px rgba(19, 26, 44, .06), 0 1px 3px rgba(19, 26, 44, .04);
+    --app-shadow-lg: 0 10px 30px rgba(19, 26, 44, .10);
+    --app-sidebar-width: 240px;
+}
+
 html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    font-size: 15px;
 }
 
 body {
-  margin-bottom: 60px;
+    min-height: 100vh;
+    background-color: var(--app-canvas);
+    color: var(--app-text);
+    font-family: "Segoe UI", system-ui, -apple-system, "Inter", sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+a {
+    color: var(--app-brand);
+    text-decoration: none;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+    a:hover {
+        color: var(--app-brand-dark);
+        text-decoration: underline;
+    }
+
+/* ─── Yerlesim: sabit yan menu + icerik ──────────────────── */
+
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.app-sidebar {
+    width: var(--app-sidebar-width);
+    flex-shrink: 0;
+    background: var(--app-surface);
+    border-right: 1px solid var(--app-line);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.app-brand {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: 1.15rem 1.25rem;
+    border-bottom: 1px solid var(--app-line-soft);
+}
+
+    .app-brand:hover {
+        text-decoration: none;
+    }
+
+.app-brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--app-brand);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: .8rem;
+    letter-spacing: .02em;
+}
+
+.app-brand-text {
+    line-height: 1.15;
+}
+
+    .app-brand-text strong {
+        display: block;
+        font-size: .92rem;
+        color: var(--app-text);
+    }
+
+    .app-brand-text span {
+        font-size: .72rem;
+        color: var(--app-text-faint);
+    }
+
+.app-nav {
+    padding: .85rem .75rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.app-nav-heading {
+    padding: .75rem .6rem .35rem;
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--app-text-faint);
+}
+
+.app-nav-link {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .55rem .65rem;
+    margin-bottom: .15rem;
+    border-radius: var(--app-radius-sm);
+    color: var(--app-text-muted);
+    font-size: .875rem;
+    font-weight: 500;
+    transition: background-color .12s ease, color .12s ease;
+}
+
+    .app-nav-link:hover {
+        background: var(--app-line-soft);
+        color: var(--app-text);
+        text-decoration: none;
+    }
+
+    .app-nav-link.active {
+        background: var(--app-brand-soft);
+        color: var(--app-brand-dark);
+        font-weight: 600;
+    }
+
+    .app-nav-link svg {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        opacity: .85;
+    }
+
+.app-nav-badge {
+    margin-left: auto;
+    background: var(--app-warning-soft);
+    color: var(--app-warning);
+    border-radius: 999px;
+    padding: .05rem .45rem;
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+.app-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-topbar {
+    height: 62px;
+    background: var(--app-surface);
+    border-bottom: 1px solid var(--app-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.app-content {
+    padding: 1.6rem;
+    flex: 1;
+}
+
+.app-footer {
+    padding: 1rem 1.6rem;
+    border-top: 1px solid var(--app-line);
+    color: var(--app-text-faint);
+    font-size: .78rem;
+}
+
+/* Kullanici rozeti */
+.app-user {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.app-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--app-brand-soft);
+    color: var(--app-brand-dark);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: .78rem;
+}
+
+.app-user-meta {
+    line-height: 1.2;
+}
+
+    .app-user-meta strong {
+        display: block;
+        font-size: .82rem;
+    }
+
+    .app-user-meta span {
+        font-size: .72rem;
+        color: var(--app-text-faint);
+    }
+
+/* Mobil: yan menu ustte yatay kaydirilir */
+@media (max-width: 991.98px) {
+    .app-shell {
+        flex-direction: column;
+    }
+
+    .app-sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: 0;
+        border-bottom: 1px solid var(--app-line);
+    }
+
+    .app-nav {
+        display: flex;
+        gap: .35rem;
+        overflow-x: auto;
+        padding: .6rem .75rem;
+    }
+
+    .app-nav-heading {
+        display: none;
+    }
+
+    .app-nav-link {
+        white-space: nowrap;
+        margin-bottom: 0;
+    }
+
+    .app-content {
+        padding: 1.1rem;
+    }
+}
+
+/* ─── Sayfa basligi ──────────────────────────────────────── */
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: 1.25rem;
+}
+
+    .page-header h1 {
+        font-size: 1.35rem;
+        font-weight: 650;
+        margin: 0 0 .2rem;
+        letter-spacing: -.01em;
+    }
+
+    .page-header p {
+        margin: 0;
+        font-size: .84rem;
+        color: var(--app-text-muted);
+        max-width: 70ch;
+    }
+
+/* ─── Kartlar ────────────────────────────────────────────── */
+
+.card {
+    background: var(--app-surface);
+    border: 1px solid var(--app-line);
+    border-radius: var(--app-radius);
+    box-shadow: var(--app-shadow);
+}
+
+.card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--app-line-soft);
+    padding: .85rem 1.15rem;
+    font-size: .88rem;
+    font-weight: 600;
+}
+
+.card-body {
+    padding: 1.15rem;
+}
+
+.card-footer {
+    background: transparent;
+    border-top: 1px solid var(--app-line-soft);
+    padding: .8rem 1.15rem;
+}
+
+/* Ozet kutulari */
+.stat-tile {
+    background: var(--app-surface);
+    border: 1px solid var(--app-line);
+    border-radius: var(--app-radius);
+    box-shadow: var(--app-shadow);
+    padding: 1rem 1.1rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+}
+
+.stat-tile-label {
+    font-size: .74rem;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--app-text-faint);
+}
+
+.stat-tile-value {
+    font-size: 1.75rem;
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+}
+
+.stat-tile-accent {
+    height: 3px;
+    width: 34px;
+    border-radius: 999px;
+    background: var(--app-neutral);
+}
+
+    .stat-tile-accent.is-new {
+        background: var(--app-neutral);
+    }
+
+    .stat-tile-accent.is-pending {
+        background: var(--app-warning);
+    }
+
+    .stat-tile-accent.is-done {
+        background: var(--app-success);
+    }
+
+    .stat-tile-accent.is-rejected {
+        background: var(--app-danger);
+    }
+
+    .stat-tile-accent.is-brand {
+        background: var(--app-brand);
+    }
+
+/* ─── Tablolar ───────────────────────────────────────────── */
+
+.table {
+    margin-bottom: 0;
+    color: var(--app-text);
+}
+
+    .table > thead > tr > th {
+        background: var(--app-canvas);
+        border-bottom: 1px solid var(--app-line);
+        color: var(--app-text-muted);
+        font-size: .73rem;
+        font-weight: 600;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        padding: .7rem 1.15rem;
+        white-space: nowrap;
+    }
+
+    .table > tbody > tr > td {
+        padding: .8rem 1.15rem;
+        border-bottom: 1px solid var(--app-line-soft);
+        font-size: .87rem;
+        vertical-align: middle;
+    }
+
+    .table > tbody > tr:last-child > td {
+        border-bottom: 0;
+    }
+
+    .table > tbody > tr:hover > td {
+        background: #fafbfe;
+    }
+
+.table-empty {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--app-text-faint);
+    font-size: .87rem;
+}
+
+.cell-strong {
+    font-weight: 600;
+}
+
+.cell-mono {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ─── Rozetler ───────────────────────────────────────────── */
+
+.badge {
+    font-weight: 600;
+    font-size: .72rem;
+    padding: .32em .7em;
+    border-radius: 999px;
+    letter-spacing: .01em;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .65rem;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+    .status-pill::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+.status-new {
+    background: var(--app-neutral-soft);
+    color: var(--app-neutral);
+}
+
+.status-manager {
+    background: var(--app-warning-soft);
+    color: var(--app-warning);
+}
+
+.status-finance {
+    background: var(--app-info-soft);
+    color: var(--app-info);
+}
+
+.status-done {
+    background: var(--app-success-soft);
+    color: var(--app-success);
+}
+
+.status-rejected {
+    background: var(--app-danger-soft);
+    color: var(--app-danger);
+}
+
+.tag {
+    display: inline-block;
+    padding: .2rem .55rem;
+    border-radius: 6px;
+    background: var(--app-neutral-soft);
+    color: var(--app-text-muted);
+    font-size: .72rem;
+    font-weight: 600;
+}
+
+/* ─── Onay akisi seridi ──────────────────────────────────── */
+
+.flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+}
+
+.flow-arrow {
+    color: var(--app-text-faint);
+    font-size: .8rem;
+}
+
+/* ─── Zaman cizgisi (onay gecmisi) ───────────────────────── */
+
+.timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.35rem;
+    position: relative;
+}
+
+    .timeline::before {
+        content: "";
+        position: absolute;
+        left: 5px;
+        top: .4rem;
+        bottom: .4rem;
+        width: 2px;
+        background: var(--app-line);
+    }
+
+.timeline-item {
+    position: relative;
+    padding: 0 0 1.1rem 0;
+}
+
+    .timeline-item:last-child {
+        padding-bottom: 0;
+    }
+
+    .timeline-item::before {
+        content: "";
+        position: absolute;
+        left: -1.35rem;
+        top: .35rem;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--app-surface);
+        border: 2px solid var(--app-line);
+    }
+
+    .timeline-item.is-approved::before {
+        border-color: var(--app-success);
+    }
+
+    .timeline-item.is-rejected::before {
+        border-color: var(--app-danger);
+    }
+
+    .timeline-item.is-created::before {
+        border-color: var(--app-brand);
+    }
+
+.timeline-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .4rem;
+}
+
+.timeline-user {
+    font-size: .86rem;
+    font-weight: 600;
+}
+
+.timeline-date {
+    font-size: .74rem;
+    color: var(--app-text-faint);
+    font-variant-numeric: tabular-nums;
+}
+
+.timeline-transition {
+    font-size: .76rem;
+    color: var(--app-text-muted);
+    margin-top: .2rem;
+}
+
+.timeline-note {
+    margin-top: .35rem;
+    font-size: .82rem;
+    background: var(--app-canvas);
+    border-radius: var(--app-radius-sm);
+    padding: .45rem .65rem;
+}
+
+/* ─── Tanim listesi (detay alanlari) ─────────────────────── */
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem 1.5rem;
+    margin: 0;
+}
+
+    .detail-grid dt {
+        font-size: .73rem;
+        font-weight: 600;
+        letter-spacing: .03em;
+        text-transform: uppercase;
+        color: var(--app-text-faint);
+        margin-bottom: .2rem;
+    }
+
+    .detail-grid dd {
+        margin: 0;
+        font-size: .9rem;
+    }
+
+/* ─── Formlar ────────────────────────────────────────────── */
+
+.form-label {
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--app-text-muted);
+    margin-bottom: .3rem;
+}
+
+.form-control,
+.form-select {
+    border-color: var(--app-line);
+    border-radius: var(--app-radius-sm);
+    font-size: .875rem;
+    padding: .5rem .7rem;
+    color: var(--app-text);
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--app-brand);
+        box-shadow: 0 0 0 3px rgba(59, 91, 219, .12);
+    }
+
+    .form-control::placeholder {
+        color: var(--app-text-faint);
+    }
+
+.filter-bar {
+    background: var(--app-surface);
+    border: 1px solid var(--app-line);
+    border-radius: var(--app-radius);
+    box-shadow: var(--app-shadow);
+    padding: .95rem 1.15rem;
+    margin-bottom: 1rem;
+}
+
+.text-danger.field-validation-error,
+span.field-validation-error {
+    display: inline-block;
+    margin-top: .25rem;
+    font-size: .76rem;
+}
+
+/* ─── Butonlar ───────────────────────────────────────────── */
+
+.btn {
+    border-radius: var(--app-radius-sm);
+    font-size: .85rem;
+    font-weight: 550;
+    padding: .5rem .95rem;
+}
+
+.btn-sm {
+    font-size: .78rem;
+    padding: .32rem .65rem;
+}
+
+.btn-primary {
+    background: var(--app-brand);
+    border-color: var(--app-brand);
+}
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+        background: var(--app-brand-dark);
+        border-color: var(--app-brand-dark);
+    }
+
+.btn-outline-secondary {
+    border-color: var(--app-line);
+    color: var(--app-text-muted);
+}
+
+    .btn-outline-secondary:hover {
+        background: var(--app-line-soft);
+        border-color: var(--app-line);
+        color: var(--app-text);
+    }
+
+/* ─── Uyari kutulari ─────────────────────────────────────── */
+
+.alert {
+    border: 1px solid transparent;
+    border-radius: var(--app-radius);
+    font-size: .86rem;
+    padding: .8rem 1rem;
+}
+
+.alert-success {
+    background: var(--app-success-soft);
+    border-color: rgba(15, 157, 99, .22);
+    color: #0b7048;
+}
+
+.alert-danger {
+    background: var(--app-danger-soft);
+    border-color: rgba(207, 61, 78, .22);
+    color: #a32a3a;
+}
+
+.alert-warning {
+    background: var(--app-warning-soft);
+    border-color: rgba(184, 118, 11, .22);
+    color: #8a5807;
+}
+
+.alert-info {
+    background: var(--app-info-soft);
+    border-color: rgba(13, 127, 166, .22);
+    color: #0a6684;
+}
+
+/* ─── Giris ekrani ───────────────────────────────────────── */
+
+.login-page {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 55% 45%;
+    background: var(--app-surface);
+}
+
+/* Sol panel: gradyan zemin, capraz doku ve isik lekeleri */
+.login-aside {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(160deg, #16225c 0%, #2f49b0 52%, #4c6ef5 100%);
+    color: #fff;
+    padding: 3.25rem;
+}
+
+.login-texture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: .05;
+    pointer-events: none;
+}
+
+.login-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.login-orb-1 {
+    top: -10%;
+    right: -5%;
+    width: 440px;
+    height: 440px;
+    background: radial-gradient(circle, #748ffc 0%, transparent 68%);
+    opacity: .24;
+}
+
+.login-orb-2 {
+    bottom: -12%;
+    left: -8%;
+    width: 360px;
+    height: 360px;
+    background: radial-gradient(circle, #91a7ff 0%, transparent 68%);
+    opacity: .18;
+}
+
+.login-aside-inner {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.login-aside-head h1 {
+    font-size: 1.85rem;
+    font-weight: 650;
+    letter-spacing: -.02em;
+    line-height: 1.25;
+    margin: 0 0 .75rem;
+}
+
+.login-aside-head p {
+    color: rgba(255, 255, 255, .78);
+    font-size: .92rem;
+    max-width: 44ch;
+    margin: 0;
+}
+
+.login-scene {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 0;
+}
+
+    .login-scene svg {
+        width: 100%;
+        max-width: 460px;
+        height: auto;
+    }
+
+/* Onay akisi sahnesi (giris ekrani SVG animasyonu).
+   Sinif adlari flow- onekiyle; SVG icindeki <style> belge geneline sizdigi
+   ve .card gibi adlar Bootstrap ile cakistigi icin stiller burada tutulur. */
+
+@keyframes flowCardIn {
+    0% {
+        opacity: 0;
+        transform: translateY(14px) scale(.94);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes flowLineGrow {
+    from {
+        stroke-dashoffset: 40;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes flowCheckDraw {
+    from {
+        stroke-dashoffset: 24;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes flowFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+@keyframes flowPulseRing {
+    0% {
+        transform: scale(1);
+        opacity: .5;
+    }
+
+    100% {
+        transform: scale(2);
+        opacity: 0;
+    }
+}
+
+/* Konumlandirma dis gruplarin transform ozniteliginde durur, animasyon ic gruba
+   uygulanir. Ayni ogeye hem oznitelik hem CSS transform verilirse CSS olani ezer
+   ve kartlar ust uste biner. */
+.flow-scene {
+    animation: flowFloat 6s ease-in-out infinite;
+}
+
+.flow-card {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    opacity: 0;
+    animation: flowCardIn .5s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+
+.flow-card-1 {
+    animation-delay: .2s;
+}
+
+.flow-card-2 {
+    animation-delay: .7s;
+}
+
+.flow-card-3 {
+    animation-delay: 1.2s;
+}
+
+.flow-card-4 {
+    animation-delay: 1.7s;
+}
+
+.flow-link {
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+    animation: flowLineGrow .35s ease forwards;
+}
+
+.flow-link-1 {
+    animation-delay: .55s;
+}
+
+.flow-link-2 {
+    animation-delay: 1.05s;
+}
+
+.flow-link-3 {
+    animation-delay: 1.55s;
+}
+
+.flow-check {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: flowCheckDraw .45s ease forwards 2.2s;
+}
+
+.flow-ring {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: flowPulseRing 2.4s ease-out infinite 2.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flow-scene,
+    .flow-card,
+    .flow-link,
+    .flow-check,
+    .flow-ring {
+        animation: none;
+        opacity: 1;
+        stroke-dashoffset: 0;
+    }
+}
+
+.login-aside-foot {
+    font-size: .78rem;
+    color: rgba(255, 255, 255, .6);
+    margin: 0;
+}
+
+/* Sag panel: form */
+.login-panel {
+    display: flex;
+    flex-direction: column;
+    background: var(--app-surface);
+}
+
+.login-panel-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+    padding: 3rem 2rem 1rem;
+}
+
+.login-logo {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 1.75rem;
+    border-radius: 16px;
+    background: var(--app-brand-soft);
+    color: var(--app-brand);
+}
+
+    .login-logo svg {
+        width: 28px;
+        height: 28px;
+    }
+
+.login-title {
+    font-size: 1.65rem;
+    font-weight: 650;
+    letter-spacing: -.02em;
+    margin: 0 0 .3rem;
+}
+
+.login-subtitle {
+    font-size: .87rem;
+    color: var(--app-text-faint);
+    margin: 0 0 1.9rem;
+}
+
+/* Ustte oturan etiket + sol ikon + sag goz butonu */
+.field {
+    position: relative;
+}
+
+.field-label {
+    position: absolute;
+    top: -.55rem;
+    left: .75rem;
+    z-index: 2;
+    padding: 0 .35rem;
+    background: var(--app-surface);
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--app-text-muted);
+    margin: 0;
+}
+
+.field-icon {
+    position: absolute;
+    left: .85rem;
+    top: .95rem;
+    color: var(--app-text-faint);
+    pointer-events: none;
+}
+
+    .field-icon svg {
+        width: 18px;
+        height: 18px;
+        display: block;
+    }
+
+.field-input {
+    padding: .85rem .9rem .85rem 2.6rem;
+    font-size: .9rem;
+}
+
+.field-input-toggle {
+    padding-right: 2.9rem;
+}
+
+.field-toggle {
+    position: absolute;
+    right: .55rem;
+    top: .7rem;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--app-text-faint);
+    cursor: pointer;
+}
+
+    .field-toggle:hover {
+        background: var(--app-line-soft);
+        color: var(--app-text-muted);
+    }
+
+    .field-toggle svg {
+        width: 18px;
+        height: 18px;
+    }
+
+.login-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .75rem 1rem;
+    font-weight: 600;
+}
+
+    .login-submit svg {
+        width: 16px;
+        height: 16px;
+    }
+
+.login-panel-foot {
+    border-top: 1px solid var(--app-line-soft);
+    padding: 1.25rem 2rem;
+    text-align: center;
+    font-size: .74rem;
+    color: var(--app-text-faint);
+}
+
+@media (max-width: 991.98px) {
+    .login-page {
+        grid-template-columns: 1fr;
+    }
+
+    .login-aside {
+        padding: 2rem 1.5rem;
+    }
+
+    .login-scene {
+        display: none;
+    }
+
+    .login-aside-foot {
+        display: none;
+    }
+}
+
+/* ─── Kucuk yardimcilar ──────────────────────────────────── */
+
+.muted-sm {
+    font-size: .78rem;
+    color: var(--app-text-muted);
+}
+
+.divider {
+    height: 1px;
+    background: var(--app-line-soft);
+    margin: 1.1rem 0;
+}
+
+details.changes summary {
+    cursor: pointer;
+    color: var(--app-brand);
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+details.changes ul {
+    margin: .4rem 0 0;
+    padding-left: 1rem;
+}
+
+details.changes li {
+    font-size: .74rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--app-text-muted);
+    word-break: break-word;
 }
