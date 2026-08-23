@@ -1,0 +1,43 @@
+﻿@model PenaltyUpdateDto
+
+@{
+    ViewData["Title"] = "Trafik Cezasını Düzenle";
+    var penaltyId = (int)ViewBag.PenaltyId;
+}
+
+<div class="mb-4">
+    <h1>Trafik Cezasını Düzenle</h1>
+    <p class="text-muted">
+        Yalnızca Yeni veya Reddedildi durumundaki kayıtlar düzenlenebilir.
+    </p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Edit"
+              asp-route-id="@penaltyId"
+              method="post">
+            @Html.AntiForgeryToken()
+
+            <partial name="_Form"
+                     model="Model" />
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit"
+                        class="btn btn-primary">
+                    Güncelle
+                </button>
+
+                <a asp-action="Details"
+                   asp-route-id="@penaltyId"
+                   class="btn btn-outline-secondary">
+                    Vazgeç
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

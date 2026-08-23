@@ -32,6 +32,8 @@ builder.Services.AddScoped<ILookupService, LookupService>();
 builder.Services.AddScoped<IPenaltyService, PenaltyService>();
 builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IPenaltyWorkflow, PenaltyWorkflow>();
 
 builder.Services

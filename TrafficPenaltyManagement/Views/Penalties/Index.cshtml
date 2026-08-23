@@ -1,0 +1,285 @@
+﻿@model PenaltyListViewModel
+
+@{
+    ViewData["Title"] = Model.IsApprovalInbox
+        ? "Onayımdakiler"
+        : "Trafik Cezaları";
+
+    var listAction = Model.IsApprovalInbox ? "Inbox" : "Index";
+
+    var canCreate =
+        User.IsInRole("Operator") ||
+        User.IsInRole("Admin");
+}
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+
+        @if (Model.IsApprovalInbox)
+        {
+            <p class="text-muted">
+                İşlem yapabileceğiniz ve onayınızı bekleyen trafik cezaları.
+            </p>
+        }
+        else
+        {
+            <p class="text-muted">
+                Trafik cezalarını görüntüleyebilir, filtreleyebilir ve yönetebilirsiniz.
+            </p>
+        }
+    </div>
+
+    @if (canCreate && !Model.IsApprovalInbox)
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            Yeni Ceza
+        </a>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @successMessage
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @errorMessage
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-action="@listAction"
+              method="get"
+              class="row g-3 align-items-end">
+
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label">Ara</label>
+
+                <input type="text"
+                       name="Search"
+                       value="@Model.Filter.Search"
+                       class="form-control"
+                       placeholder="Ceza no, plaka veya sürücü" />
+            </div>
+
+            @if (!Model.IsApprovalInbox)
+            {
+                <div class="col-lg-2 col-md-6">
+                    <label class="form-label">Durum</label>
+
+                    <select name="Status" class="form-select">
+                        <option value="">Tümü</option>
+
+                        @foreach (var status in Model.Statuses)
+                        {
+                            <option value="@status.Value"
+                                    selected="@((int?)Model.Filter.Status == status.Value)">
+                                @status.Label
+                            </option>
+                        }
+                    </select>
+                </div>
+            }
+
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label">Araç</label>
+
+                <select name="VehicleId" class="form-select">
+                    <option value="">Tümü</option>
+
+                    @foreach (var vehicle in Model.Vehicles)
+                    {
+                        <option value="@vehicle.Id"
+                                selected="@(Model.Filter.VehicleId == vehicle.Id)">
+                            @vehicle.PlateNumber
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label">Başlangıç tarihi</label>
+
+                <input type="date"
+                       name="StartDate"
+                       value="@(Model.Filter.StartDate?.ToString("yyyy-MM-dd"))"
+                       class="form-control" />
+            </div>
+
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label">Bitiş tarihi</label>
+
+                <input type="date"
+                       name="EndDate"
+                       value="@(Model.Filter.EndDate?.ToString("yyyy-MM-dd"))"
+                       class="form-control" />
+            </div>
+
+            <div class="col-lg-1 col-md-6">
+                <button type="submit"
+                        class="btn btn-primary w-100">
+                    Filtrele
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ceza No</th>
+                    <th>Plaka</th>
+                    <th>Ceza Tipi</th>
+                    <th>Tarih</th>
+                    <th class="text-end">Tutar</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.Result.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7"
+                            class="text-center text-muted py-4">
+
+                            @if (Model.IsApprovalInbox)
+                            {
+                                <span>Onayınızı bekleyen kayıt bulunamadı.</span>
+                            }
+                            else
+                            {
+                                <span>Trafik cezası kaydı bulunamadı.</span>
+                            }
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var penalty in Model.Result.Items)
+                {
+                    <tr>
+                        <td>
+                            <a asp-action="Details"
+                               asp-route-id="@penalty.Id"
+                               class="fw-semibold text-decoration-none">
+                                @penalty.PenaltyNumber
+                            </a>
+                        </td>
+
+                        <td>@penalty.PlateNumber</td>
+
+                        <td>@penalty.PenaltyTypeLabel</td>
+
+                        <td>
+                            @penalty.PenaltyDate.ToString("dd.MM.yyyy")
+                        </td>
+
+                        <td class="text-end">
+                            @penalty.Amount.ToString("N2") ₺
+                        </td>
+
+                        <td>
+                            @switch ((PenaltyStatus)penalty.Status)
+                            {
+                                case PenaltyStatus.Yeni:
+                                    <span class="badge text-bg-secondary">
+                                        @penalty.StatusLabel
+                                    </span>
+                                    break;
+
+                                case PenaltyStatus.YoneticiOnayiBekliyor:
+                                    <span class="badge text-bg-warning">
+                                        @penalty.StatusLabel
+                                    </span>
+                                    break;
+
+                                case PenaltyStatus.FinansOnayiBekliyor:
+                                    <span class="badge text-bg-info">
+                                        @penalty.StatusLabel
+                                    </span>
+                                    break;
+
+                                case PenaltyStatus.Tamamlandi:
+                                    <span class="badge text-bg-success">
+                                        @penalty.StatusLabel
+                                    </span>
+                                    break;
+
+                                case PenaltyStatus.Reddedildi:
+                                    <span class="badge text-bg-danger">
+                                        @penalty.StatusLabel
+                                    </span>
+                                    break;
+                            }
+                        </td>
+
+                        <td class="text-end">
+                            <a asp-action="Details"
+                               asp-route-id="@penalty.Id"
+                               class="btn btn-sm btn-outline-secondary">
+                                Detay
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Result.TotalCount > 0)
+    {
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <span class="text-muted">
+                Toplam @Model.Result.TotalCount kayıt ·
+                Sayfa @Model.Result.Page /
+                @Math.Max(Model.Result.TotalPages, 1)
+            </span>
+
+            <div class="btn-group btn-group-sm">
+                <a asp-action="@listAction"
+                   asp-route-Search="@Model.Filter.Search"
+                   asp-route-Status="@Model.Filter.Status"
+                   asp-route-VehicleId="@Model.Filter.VehicleId"
+                   asp-route-StartDate="@(Model.Filter.StartDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-EndDate="@(Model.Filter.EndDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-Page="@(Model.Result.Page - 1)"
+                   class="btn btn-outline-secondary
+                          @(Model.Result.Page <= 1 ? "disabled" : "")">
+                    Önceki
+                </a>
+
+                <a asp-action="@listAction"
+                   asp-route-Search="@Model.Filter.Search"
+                   asp-route-Status="@Model.Filter.Status"
+                   asp-route-VehicleId="@Model.Filter.VehicleId"
+                   asp-route-StartDate="@(Model.Filter.StartDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-EndDate="@(Model.Filter.EndDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-Page="@(Model.Result.Page + 1)"
+                   class="btn btn-outline-secondary
+                          @(Model.Result.Page >= Model.Result.TotalPages ? "disabled" : "")">
+                    Sonraki
+                </a>
+            </div>
+        </div>
+    }
+</div>

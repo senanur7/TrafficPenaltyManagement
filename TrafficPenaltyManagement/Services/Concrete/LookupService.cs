@@ -11,4 +11,10 @@ public class LookupService : ILookupService
     {
         return EnumHelper.GetOptions<VehicleType>();
     }
+
+    public List<EnumOptionDto> GetPenaltyTypes()
+    => EnumHelper.GetOptions<PenaltyType>();
+
+    public List<EnumOptionDto> GetPenaltyStatuses()
+        => EnumHelper.GetOptions<PenaltyStatus>();
 }

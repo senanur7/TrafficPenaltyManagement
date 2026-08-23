@@ -6,4 +6,8 @@ namespace TrafficPenaltyManagement.Services.Abstract;
 public interface ILookupService
 {
     List<EnumOptionDto> GetVehicleTypes();
+
+    List<EnumOptionDto> GetPenaltyTypes();
+
+    List<EnumOptionDto> GetPenaltyStatuses();
 }

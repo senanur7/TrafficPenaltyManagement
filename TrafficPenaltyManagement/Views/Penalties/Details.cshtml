@@ -1,0 +1,367 @@
+﻿@model PenaltyDetailViewModel
+
+@{
+    var penalty = Model.Penalty;
+
+    ViewData["Title"] = $"Ceza {penalty.PenaltyNumber}";
+}
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h1>@penalty.PenaltyNumber</h1>
+
+        <p class="text-muted mb-0">
+            @penalty.PlateNumber ·
+            @penalty.Brand @penalty.Model ·
+            @penalty.VehicleTypeLabel
+        </p>
+    </div>
+
+    <div class="text-end">
+        @switch ((PenaltyStatus)penalty.Status)
+        {
+            case PenaltyStatus.Yeni:
+                <span class="badge text-bg-secondary fs-6">
+                    @penalty.StatusLabel
+                </span>
+                break;
+
+            case PenaltyStatus.YoneticiOnayiBekliyor:
+                <span class="badge text-bg-warning fs-6">
+                    @penalty.StatusLabel
+                </span>
+                break;
+
+            case PenaltyStatus.FinansOnayiBekliyor:
+                <span class="badge text-bg-info fs-6">
+                    @penalty.StatusLabel
+                </span>
+                break;
+
+            case PenaltyStatus.Tamamlandi:
+                <span class="badge text-bg-success fs-6">
+                    @penalty.StatusLabel
+                </span>
+                break;
+
+            case PenaltyStatus.Reddedildi:
+                <span class="badge text-bg-danger fs-6">
+                    @penalty.StatusLabel
+                </span>
+                break;
+        }
+
+        @if (!string.IsNullOrWhiteSpace(penalty.WaitingForRoleLabel))
+        {
+            <div class="small text-muted mt-2">
+                @penalty.WaitingForRoleLabel onayı bekleniyor.
+            </div>
+        }
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @successMessage
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @errorMessage
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(penalty.RejectionReason))
+{
+    <div class="alert alert-danger">
+        <strong>Ret nedeni:</strong>
+        @penalty.RejectionReason
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card mb-4">
+            <div class="card-header">
+                <strong>Ceza Bilgileri</strong>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="text-muted small">Ceza tipi</div>
+                        <div class="fw-semibold">
+                            @penalty.PenaltyTypeLabel
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Ceza tarihi</div>
+                        <div class="fw-semibold">
+                            @penalty.PenaltyDate.ToString("dd.MM.yyyy")
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Tutar</div>
+                        <div class="fw-semibold">
+                            @penalty.Amount.ToString("N2") ₺
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Sürücü</div>
+                        <div class="fw-semibold">
+                            @(string.IsNullOrWhiteSpace(penalty.DriverName)
+                                ? "-"
+                                : penalty.DriverName)
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Konum</div>
+                        <div class="fw-semibold">
+                            @(string.IsNullOrWhiteSpace(penalty.Location)
+                                ? "-"
+                                : penalty.Location)
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Kaydı oluşturan</div>
+                        <div class="fw-semibold">
+                            @penalty.CreatedByUserName
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Oluşturulma tarihi</div>
+                        <div class="fw-semibold">
+                            @penalty.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small">Son güncelleme</div>
+                        <div class="fw-semibold">
+                            @(penalty.UpdatedAt?.ToString("dd.MM.yyyy HH:mm") ?? "-")
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(penalty.Description))
+                    {
+                        <div class="col-12">
+                            <hr />
+
+                            <div class="text-muted small">Açıklama</div>
+                            <div>@penalty.Description</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card-footer d-flex flex-wrap gap-2">
+                <a asp-action="Index"
+                   class="btn btn-sm btn-outline-secondary">
+                    Listeye Dön
+                </a>
+
+                @if (Model.CanModify)
+                {
+                    <a asp-action="Edit"
+                       asp-route-id="@penalty.Id"
+                       class="btn btn-sm btn-outline-primary">
+                        Düzenle
+                    </a>
+
+                    <form asp-action="Delete"
+                          asp-route-id="@penalty.Id"
+                          method="post"
+                          class="d-inline"
+                          onsubmit="return confirm('Bu ceza kaydı silinsin mi?');">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit"
+                                class="btn btn-sm btn-outline-danger">
+                            Sil
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <span class="small text-muted align-self-center">
+                        Bu durumdaki kayıt değiştirilemez.
+                    </span>
+                }
+            </div>
+        </div>
+
+        @if (Model.CanSubmit)
+        {
+            <div class="card mb-4">
+                <div class="card-header">
+                    <strong>Onaya Gönder</strong>
+                </div>
+
+                <div class="card-body">
+                    <form asp-action="Submit"
+                          asp-route-id="@penalty.Id"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Açıklama
+                                <span class="text-muted">(isteğe bağlı)</span>
+                            </label>
+
+                            <textarea name="Description"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Onay geçmişine eklenecek açıklama"></textarea>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Onaya Gönder
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        @if (Model.CanApprove)
+        {
+            <div class="card mb-4">
+                <div class="card-header">
+                    <strong>Onay İşlemleri</strong>
+                </div>
+
+                <div class="card-body">
+                    <form asp-action="Approve"
+                          asp-route-id="@penalty.Id"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Onay açıklaması
+                                <span class="text-muted">(isteğe bağlı)</span>
+                            </label>
+
+                            <textarea name="Description"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Onay geçmişine eklenecek açıklama"></textarea>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-success">
+                            Onayla
+                        </button>
+                    </form>
+
+                    <hr class="my-4" />
+
+                    <form asp-action="Reject"
+                          asp-route-id="@penalty.Id"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Ret nedeni
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <textarea name="Reason"
+                                      class="form-control"
+                                      rows="3"
+                                      required
+                                      minlength="5"
+                                      placeholder="Kaydın neden reddedildiğini yazın"></textarea>
+
+                            <div class="form-text">
+                                Ret nedeni en az 5 karakter olmalıdır.
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-outline-danger">
+                            Reddet
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">
+                <strong>Onay Geçmişi</strong>
+            </div>
+
+            <div class="card-body">
+                @if (penalty.ApprovalHistories.Count == 0)
+                {
+                    <p class="text-muted mb-0">
+                        Henüz işlem yapılmamış.
+                    </p>
+                }
+                else
+                {
+                    @foreach (var history in penalty.ApprovalHistories)
+                    {
+                        <div class="border-start border-3 ps-3 mb-4">
+                            <div class="d-flex justify-content-between gap-3">
+                                <div>
+                                    <strong>@history.ActionTypeLabel</strong>
+
+                                    <div class="small text-muted">
+                                        @history.UserName ·
+                                        @history.UserRoleLabel
+                                    </div>
+                                </div>
+
+                                <div class="small text-muted text-nowrap">
+                                    @history.ActionDate.ToString("dd.MM.yyyy HH:mm")
+                                </div>
+                            </div>
+
+                            <div class="small mt-2">
+                                @history.PreviousStatusLabel
+                                →
+                                @history.NewStatusLabel
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(history.Description))
+                            {
+                                <div class="alert alert-light border mt-2 mb-0 py-2">
+                                    @history.Description
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
