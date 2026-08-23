@@ -142,11 +142,10 @@ Projeyi çalıştırabilmek için aşağıdaki araçlar gereklidir:
 ### Projeyi Klonlama
 
 ```bash
-git clone REPOSITORY_ADRESI
+git clone https://github.com/senanur7/TrafficPenaltyManagement.git
 cd TrafficPenaltyManagement
 ```
 
-Repository adresi oluşturulduktan sonra `REPOSITORY_ADRESI` bölümü güncellenmelidir.
 
 ### Veritabanı Bağlantısı
 
