@@ -54,12 +54,17 @@ public class VehicleService : IVehicleService
             .OrderByDescending(vehicle => vehicle.Id)
             .Skip((filter.Page - 1) * filter.PageSize)
             .Take(filter.PageSize)
+            .Select(vehicle => new
+            {
+                Vehicle = vehicle,
+                PenaltyCount = vehicle.Penalties.Count()
+            })
             .ToListAsync(cancellationToken);
 
         return new PagedResult<VehicleDto>
         {
             Items = vehicles
-                .Select(vehicle => vehicle.ToDto())
+                .Select(item => item.Vehicle.ToDto(item.PenaltyCount))
                 .ToList(),
             TotalCount = totalCount,
             Page = filter.Page,
@@ -148,7 +153,7 @@ public class VehicleService : IVehicleService
         vehicle.Model = dto.Model.Trim();
         vehicle.ModelYear = dto.ModelYear;
         vehicle.IsActive = dto.IsActive;
-        vehicle.UpdatedAt = DateTime.UtcNow;
+        vehicle.UpdatedAt = DateTime.Now;
 
         _unitOfWork.Vehicles.Update(vehicle);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -164,7 +169,14 @@ public class VehicleService : IVehicleService
             .GetByIdAsync(id, cancellationToken)
             ?? throw NotFoundException.For("Araç", id);
 
-        vehicle.UpdatedAt = DateTime.UtcNow;
+        if (await _unitOfWork.Vehicles.HasPenaltiesAsync(
+        id, cancellationToken))
+        {
+            throw new BusinessRuleException(
+                "Bu araca ait trafik cezası kayıtları bulunduğu için araç silinemez. Aracı pasife alabilirsiniz.");
+        }
+
+        vehicle.UpdatedAt = DateTime.Now;
 
         _unitOfWork.Vehicles.SoftDelete(vehicle);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

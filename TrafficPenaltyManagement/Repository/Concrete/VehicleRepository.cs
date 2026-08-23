@@ -33,4 +33,14 @@ public class VehicleRepository
                 (excludeId == null || vehicle.Id != excludeId),
             cancellationToken);
     }
+
+    public Task<bool> HasPenaltiesAsync(
+    int vehicleId,
+    CancellationToken cancellationToken = default)
+    {
+        return Context.Set<TrafficPenaltyRecord>()
+            .AnyAsync(
+                penalty => penalty.VehicleId == vehicleId,
+                cancellationToken);
+    }
 }

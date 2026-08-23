@@ -15,4 +15,8 @@ public interface IVehicleRepository : IGenericRepository<Vehicle>
         string plateNumber,
         int? excludeId = null,
         CancellationToken cancellationToken = default);
+
+    Task<bool> HasPenaltiesAsync(
+    int vehicleId,
+    CancellationToken cancellationToken = default);
 }

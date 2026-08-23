@@ -348,6 +348,7 @@ public class PenaltyService : IPenaltyService
         penalty.Location = dto.Location?.Trim();
         penalty.DriverName = dto.DriverName?.Trim();
         penalty.Description = dto.Description?.Trim();
+        penalty.UpdatedAt = DateTime.Now;
 
         _unitOfWork.Penalties.Update(penalty);
 
@@ -416,6 +417,7 @@ public class PenaltyService : IPenaltyService
 
         penalty.Status = _workflow.FirstApprovalStatus;
         penalty.RejectionReason = null;
+        penalty.UpdatedAt = DateTime.Now;
 
         _unitOfWork.Penalties.Update(penalty);
 
@@ -462,6 +464,8 @@ public class PenaltyService : IPenaltyService
         penalty.Status =
             _workflow.GetNextStatus(previousStatus);
 
+        penalty.UpdatedAt = DateTime.Now;
+
         _unitOfWork.Penalties.Update(penalty);
 
         AddHistory(
@@ -507,6 +511,7 @@ public class PenaltyService : IPenaltyService
 
         penalty.Status = PenaltyStatus.Reddedildi;
         penalty.RejectionReason = reason.Trim();
+        penalty.UpdatedAt = DateTime.Now;
 
         _unitOfWork.Penalties.Update(penalty);
 
